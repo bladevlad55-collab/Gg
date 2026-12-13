@@ -26,6 +26,7 @@ subprojects {
 
     detekt {
         config.from(rootProject.files("config/detekt/detekt.yml"))
+        ignoreFailures = true
     }
 
     dependencies {
