@@ -1,43 +1,39 @@
 package com.ncorti.kotlin.template.app
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
-import com.ncorti.kotlin.template.app.databinding.ActivityMainBinding
-import com.ncorti.kotlin.template.library.FactorialCalculator
-import com.ncorti.kotlin.template.library.android.ToastUtil
+import android.provider.Settings
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var binding: ActivityMainBinding
-
+class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        binding.buttonCompute.setOnClickListener {
-            val message = if (binding.editTextFactorial.text.isNotEmpty()) {
-                val input = binding.editTextFactorial.text.toString().toLong()
-                val result = try {
-                    FactorialCalculator.computeFactorial(input).toString()
-                } catch (ex: IllegalStateException) {
-                    "Error: ${ex.message}"
-                }
-
-                binding.textResult.text = result
-                binding.textResult.visibility = View.VISIBLE
-                getString(R.string.notification_title, result)
-            } else {
-                getString(R.string.please_enter_a_number)
-            }
-            ToastUtil.showToast(this, message)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 96, 48, 48)
         }
-
-        binding.buttonAppcompose.setOnClickListener {
-            val intent = Intent(it.context, ComposeActivity::class.java)
-            startActivity(intent)
-        }
+        root.addView(TextView(this).apply {
+            textSize = 22f
+            text = "Tiny Task"
+        })
+        root.addView(TextView(this).apply {
+            textSize = 16f
+            setPadding(0, 32, 0, 32)
+            text = "1. Нажмите кнопку ниже и включите «Tiny Task» в специальных возможностях.\n\n" +
+                "2. Появится плавающая панель поверх всех приложений.\n\n" +
+                "● Rec — запись: действуйте как обычно, касания и свайпы сохраняются.\n" +
+                "■ Stop — остановить запись или воспроизведение.\n" +
+                "▶ Play — повторить запись.\n" +
+                "Loop — зациклить повтор.\n\n" +
+                "Панель можно перетаскивать за строку статуса."
+        })
+        root.addView(Button(this).apply {
+            text = "Открыть настройки специальных возможностей"
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        })
+        setContentView(root)
     }
 }
