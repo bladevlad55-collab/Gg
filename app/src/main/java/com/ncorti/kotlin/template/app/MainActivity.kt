@@ -1,5 +1,15 @@
 package com.ncorti.kotlin.template.app
 
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.view.Gravity
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import android.widget.Button
+import android.widget.LinearLayout
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -7,6 +17,58 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+
+class TinyTaskService : AccessibilityService() {
+    private var windowManager: WindowManager? = null
+    private var panelView: LinearLayout? = null
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+
+        panelView = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.parseColor("#CC222222"))
+            setPadding(16, 16, 16, 16)
+
+            addView(Button(context).apply {
+                text = "▶ Play"
+                setOnClickListener { performTestClick() }
+            })
+        }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 100
+            y = 200
+        }
+
+        windowManager?.addView(panelView, params)
+    }
+
+    private fun performTestClick() {
+        val path = Path().apply { moveTo(500f, 1000f) }
+        val gesture = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0, 100))
+            .build()
+        dispatchGesture(gesture, null, null)
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onInterrupt() {}
+
+    override fun onDestroy() {
+        super.onDestroy()
+        panelView?.let { windowManager?.removeView(it) }
+    }
+}
+
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
