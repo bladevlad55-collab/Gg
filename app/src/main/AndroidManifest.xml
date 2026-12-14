@@ -19,7 +19,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".MyAccessibilityService"
+            android:name=".TinyTaskService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
             <intent-filter>
